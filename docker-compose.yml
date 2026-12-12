@@ -1,0 +1,26 @@
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: taskmanager-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: taskmanager
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  app:
+    image: ananth1611/taskmanager:1.0
+    container_name: taskmanager-container
+    ports:
+      - "8083:8083"
+    depends_on:
+      - mysql
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/taskmanager
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root123
+      SERVER_PORT: 8083
+
+volumes:
+  mysql-data:

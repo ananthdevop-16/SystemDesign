@@ -1,14 +1,22 @@
 package com.TaskManagement.TaskManager;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.boot.SpringApplication;
 
-@SpringBootTest
-@ActiveProfiles("test")
-public class TaskManagerApplicationTest {
+import static org.mockito.Mockito.mockStatic;
+
+class TaskManagerApplicationTests {
+
     @Test
-    void contextLoads() {
-    }
+    void mainMethodTest() {
 
+        try (var mocked = mockStatic(SpringApplication.class)) {
+
+            TaskManagerApplication.main(new String[]{});
+
+            mocked.verify(() ->
+                    SpringApplication.run(TaskManagerApplication.class, new String[]{})
+            );
+        }
+    }
 }

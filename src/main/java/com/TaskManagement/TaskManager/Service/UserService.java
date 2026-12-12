@@ -43,10 +43,6 @@ public class UserService {
                 )
                 .toList();
 
-//        List<UserResponseDTO>u=userRepository.findAll()
-//                .stream()
-//                .map(this::toResponseDTO)
-//                .toList();
         return userDetail;
     }
 
@@ -85,7 +81,6 @@ public class UserService {
         User savedUser = userRepository.save(user);
         return toResponseDTO(savedUser);
     }
-
     // To Update User
     /**
      * Updates the details of an existing user.
