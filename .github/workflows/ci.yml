@@ -1,3 +1,4 @@
+
 name: TaskManager CI
 
 on:
@@ -40,12 +41,16 @@ jobs:
           BEFORE: ${{ github.event.before }}
           SHA: ${{ github.sha }}
           BASE_REF: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            git fetch origin "$BASE_REF"
-            RANGE="FETCH_HEAD..HEAD"
+            RANGE="$BASE_SHA..$HEAD_SHA"
+
           elif [[ "$BEFORE" =~ ^0+$ ]]; then
-            RANGE="HEAD"
+            git fetch origin master
+            RANGE="origin/master..$SHA"
+
           else
             RANGE="$BEFORE..$SHA"
           fi
@@ -57,7 +62,7 @@ jobs:
             exit 0
           fi
 
-          PATTERN='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([[:alnum:]./_-]+\))?!?: .+'
+          PATTERN='^(feat|fix|feature|docs|style|refactor|perf|test|build|ci|chore|revert)(\([[:alnum:]._/-]+\))?!?: .+'
 
           FAILED=0
 
@@ -77,6 +82,7 @@ jobs:
 
           echo "All commit messages are valid."
 
+
   # 2. Validate Pull Request title
   pr-validation:
     name: PR Validation
@@ -93,7 +99,7 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          PATTERN='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([[:alnum:]./_-]+\))?!?: .+'
+          PATTERN='^(feat|fix|feature|docs|style|refactor|perf|test|build|ci|chore|revert)(\([[:alnum:]._/-]+\))?!?: .+'
 
           if [[ "$PR_TITLE" =~ $PATTERN ]]; then
             echo "PR title is valid."
@@ -102,6 +108,7 @@ jobs:
             echo "Use: type(scope): description"
             exit 1
           fi
+
 
   # 3. Build, tests, coverage and SonarQube
   build-test-analyze:
@@ -124,14 +131,19 @@ jobs:
       - name: Make Maven Wrapper executable
         run: chmod +x mvnw
 
-      - name: Build, Test and SonarQube Analysis
+      - name: Build and Test
+        run: ./mvnw --batch-mode clean verify
+        env:
+          SPRING_PROFILES_ACTIVE: test
+
+      - name: SonarQube Analysis
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         run: >
-          ./mvnw --batch-mode clean verify
+          ./mvnw --batch-mode
           org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
           -Dsonar.projectKey=ananthdevop-16_TaskManager
           -Dsonar.qualitygate.wait=true
         env:
-          SPRING_PROFILES_ACTIVE: test
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
       - name: Upload JaCoCo Report
