@@ -44,3 +44,13 @@ jobs:
           tags: |
             ananth1611/taskmanager:latest
             ananth1611/taskmanager:${{ github.sha }}
+  deploy:
+    name: Deploy to EC2
+    needs: docker
+    runs-on: self-hosted
+
+    steps:
+      - name: Run deployment script
+        run: |
+          cd /home/ubuntu/taskmanager-deploy
+          ./deploy.sh

@@ -10,7 +10,7 @@ services:
       - mysql-data:/var/lib/mysql
 
   app:
-    image: ananth1611/taskmanager:1.0
+    image: ananth1611/taskmanager:latest
     container_name: taskmanager-container
     ports:
       - "8083:8083"
