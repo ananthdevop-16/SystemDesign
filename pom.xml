@@ -105,12 +105,6 @@
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
                 <version>0.8.12</version>
-                <configuration>
-                    <excludes>
-                        <!-- the main() bootstrap class: no logic worth testing -->
-                        <exclude>**/*Application.class</exclude>
-                    </excludes>
-                </configuration>
                 <executions>
                     <execution>
                         <goals><goal>prepare-agent</goal></goals>

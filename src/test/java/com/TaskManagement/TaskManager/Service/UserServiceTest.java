@@ -1,5 +1,4 @@
-package com.TaskManagement.TaskManager.unit.service;
-
+package com.TaskManagement.TaskManager.Service;
 import com.TaskManagement.TaskManager.DTO.UserRequestDTO;
 import com.TaskManagement.TaskManager.DTO.UserResponseDTO;
 import com.TaskManagement.TaskManager.DTO.UserUpdateDTO;
@@ -7,7 +6,6 @@ import com.TaskManagement.TaskManager.Exceptions.EmailAlreadyExistsException;
 import com.TaskManagement.TaskManager.Exceptions.UserNotFoundException;
 import com.TaskManagement.TaskManager.Model.User;
 import com.TaskManagement.TaskManager.Repository.UserRepository;
-import com.TaskManagement.TaskManager.Service.UserService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -24,7 +22,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
-
+    
     @Mock
     private UserRepository userRepository;
     @InjectMocks

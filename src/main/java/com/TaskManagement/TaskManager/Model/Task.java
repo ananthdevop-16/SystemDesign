@@ -3,7 +3,6 @@ package com.TaskManagement.TaskManager.Model;
 
 import jakarta.persistence.*;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -14,11 +13,16 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "tasks")
+@Table(
+        name = "tasks",
+        indexes = {
+                @Index(name = "idx_task_status", columnList = "status"),
+                @Index(name = "idx_task_priority", columnList = "priority")
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class Task {
 
     @Id
@@ -46,7 +50,7 @@ public class Task {
 
     // Many Tasks -> One User.
     // @JoinColumn creates the foreign key column "user_id" in the tasks table.
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
