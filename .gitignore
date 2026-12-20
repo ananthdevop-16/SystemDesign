@@ -49,3 +49,9 @@ target/
 *.iml
 .env
 *.log
+
+# RSA private key
+/keys/private.pem
+
+# RSA private key
+/keys/public.pem

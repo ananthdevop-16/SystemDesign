@@ -6,9 +6,11 @@ import com.TaskManagement.TaskManager.DTO.UserResponseDTO;
 import com.TaskManagement.TaskManager.DTO.UserUpdateDTO;
 import com.TaskManagement.TaskManager.Exceptions.EmailAlreadyExistsException;
 import com.TaskManagement.TaskManager.Exceptions.UserNotFoundException;
+import com.TaskManagement.TaskManager.Exceptions.UsernameAlreadyExistsException;
 import com.TaskManagement.TaskManager.Model.User;
 import com.TaskManagement.TaskManager.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -21,10 +23,12 @@ import java.util.Locale;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository,PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder=passwordEncoder;
     }
 
     // Get All Users
@@ -69,14 +73,18 @@ public class UserService {
             throw new EmailAlreadyExistsException(email);
         }
 
+        if (userRepository.existsByUsername(request.getUsername().trim())) {
+            throw new UsernameAlreadyExistsException(request.getUsername().trim());
+        }
         User user = new User();
         user.setUsername(request.getUsername().trim());
         user.setEmail(email);
 
-        user.setPassword(request.getPassword());
+        user.setPassword(
+                passwordEncoder.encode(request.getPassword())
+        );
 
-        user.setUpdatedAt(LocalDateTime.now());
-        user.setCreatedAt(LocalDateTime.now());
+
 
         User savedUser = userRepository.save(user);
         return toResponseDTO(savedUser);
@@ -96,24 +104,36 @@ public class UserService {
                 .orElseThrow(() -> new UserNotFoundException(userId));
 
         if (request.getUsername() != null) {
-            user.setUsername(request.getUsername().trim());
+            String newUsername = request.getUsername().trim();
+
+            if (!newUsername.equals(user.getUsername())
+                    && userRepository.existsByUsername(newUsername)) {
+
+                throw new UsernameAlreadyExistsException(newUsername);
+            }
+
+            user.setUsername(newUsername);
         }
 
         if (request.getEmail() != null) {
             String newEmail = request.getEmail().trim().toLowerCase();
 
             //if email is changed and the email is already exists throw exception
-            if (!newEmail.equals(user.getEmail()) && userRepository.existsByEmail(newEmail)) {
+            if (!newEmail.equals(user.getEmail())
+                    && userRepository.existsByEmail(newEmail)) {
+
                 throw new EmailAlreadyExistsException(newEmail);
             }
+
             user.setEmail(newEmail);
         }
 
         if (request.getPassword() != null) {
-            user.setPassword(request.getPassword());
+            user.setPassword(
+                    passwordEncoder.encode(request.getPassword())
+            );
         }
 
-        user.setUpdatedAt(LocalDateTime.now());
 
         User updatedUser = userRepository.save(user);
         return toResponseDTO(updatedUser);

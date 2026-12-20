@@ -5,20 +5,17 @@ import com.TaskManagement.TaskManager.DTO.TaskResponseDTO;
 import com.TaskManagement.TaskManager.DTO.TaskStatusUpdateDTO;
 import com.TaskManagement.TaskManager.DTO.TaskUpdateDTO;
 import com.TaskManagement.TaskManager.Service.TaskService;
+
 import jakarta.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -33,74 +30,141 @@ public class TaskController {
         this.taskService = taskService;
     }
 
+    // Get all tasks
     @GetMapping
     public ResponseEntity<List<TaskResponseDTO>> getAllTasks() {
+
         return ResponseEntity.ok(taskService.getAllTasks());
     }
 
-    // To get a task by id
+    // Get task by ID
     @GetMapping("/{id}")
-    public ResponseEntity<TaskResponseDTO> getTaskById(@PathVariable("id") Integer id) {
+    public ResponseEntity<TaskResponseDTO> getTaskById(
+            @PathVariable("id") Integer id
+    ) {
+
         return ResponseEntity.ok(taskService.getTaskById(id));
     }
 
-    // Add a new task
+    // Create a task
     @PostMapping
-    public ResponseEntity<TaskResponseDTO> createTask(@Valid @RequestBody TaskRequestDTO request) {
-        TaskResponseDTO created = taskService.createTask(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    public ResponseEntity<TaskResponseDTO> createTask(
+            @Valid @RequestBody TaskRequestDTO request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        Integer currentUserId = getCurrentUserId(jwt);
+
+        TaskResponseDTO created =
+                taskService.createTask(request, currentUserId);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(created);
     }
 
-    // Tu update task
+    // Update a task
     @PutMapping("/{id}")
-    public ResponseEntity<TaskResponseDTO> updateTask(@PathVariable("id") Integer id,
-                                                      @Valid @RequestBody TaskUpdateDTO request) {
-        return ResponseEntity.ok(taskService.updateTask(id, request));
+    public ResponseEntity<TaskResponseDTO> updateTask(
+            @PathVariable("id") Integer id,
+            @Valid @RequestBody TaskUpdateDTO request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        Integer currentUserId = getCurrentUserId(jwt);
+
+        return ResponseEntity.ok(
+                taskService.updateTask(id, request, currentUserId)
+        );
     }
 
-    //To delete a task
+    // Delete a task
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTask(@PathVariable("id") Integer id) {
-        taskService.deleteTask(id);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    public ResponseEntity<Void> deleteTask(
+            @PathVariable("id") Integer id,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        Integer currentUserId = getCurrentUserId(jwt);
+
+        taskService.deleteTask(id, currentUserId);
+
+        return ResponseEntity.noContent().build();
     }
 
-    //To change the status
+    // Update task status
     @PatchMapping("/{id}/status")
-    public ResponseEntity<TaskResponseDTO> updateTaskStatus(@PathVariable("id") Integer id,
-                                                            @Valid @RequestBody TaskStatusUpdateDTO request) {
-        return ResponseEntity.ok(taskService.updateTaskStatus(id, request));
+    public ResponseEntity<TaskResponseDTO> updateTaskStatus(
+            @PathVariable("id") Integer id,
+            @Valid @RequestBody TaskStatusUpdateDTO request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        Integer currentUserId = getCurrentUserId(jwt);
+
+        return ResponseEntity.ok(
+                taskService.updateTaskStatus(
+                        id, request, currentUserId
+                )
+        );
     }
 
-    //To get task by status
+    // Get tasks by status
     @GetMapping("/status")
-    public ResponseEntity<List<TaskResponseDTO>> getTasksByStatus(@RequestParam("status") String status) {
+    public ResponseEntity<List<TaskResponseDTO>> getTasksByStatus(
+            @RequestParam("status") String status
+    ) {
 
-
-        return ResponseEntity.ok(taskService.getTasksByStatus(status));
+        return ResponseEntity.ok(
+                taskService.getTasksByStatus(status)
+        );
     }
 
-    //To find overdue tasks
+    // Get overdue tasks
     @GetMapping("/overdue")
     public ResponseEntity<List<TaskResponseDTO>> getOverdueTasks() {
-        return ResponseEntity.ok(taskService.getOverdueTasks());
+
+        return ResponseEntity.ok(
+                taskService.getOverdueTasks()
+        );
     }
 
-    //To find tasks of a paricular user
+    // Get tasks by user ID
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<TaskResponseDTO>> getTasksByUserId(@PathVariable("userId") Integer userId) {
-        return ResponseEntity.ok(taskService.getTasksByUserId(userId));
+    public ResponseEntity<List<TaskResponseDTO>> getTasksByUserId(
+            @PathVariable("userId") Integer userId
+    ) {
+
+        return ResponseEntity.ok(
+                taskService.getTasksByUserId(userId)
+        );
     }
 
-    //To retrieve task based on priorty
+    // Get tasks by priority
     @GetMapping("/priority")
-    public ResponseEntity<List<TaskResponseDTO>> getTasksByPriority(@RequestParam("priority") String priority) {
-        return ResponseEntity.ok(taskService.getTasksByPriority(priority));
+    public ResponseEntity<List<TaskResponseDTO>> getTasksByPriority(
+            @RequestParam("priority") String priority
+    ) {
+
+        return ResponseEntity.ok(
+                taskService.getTasksByPriority(priority)
+        );
     }
 
-    //to search task based on title
+    // Search tasks by title
     @GetMapping("/search")
-    public ResponseEntity<List<TaskResponseDTO>> searchTasksByTitle(@RequestParam("title") String title) {
-        return ResponseEntity.ok(taskService.searchTasksByTitle(title));
+    public ResponseEntity<List<TaskResponseDTO>> searchTasksByTitle(
+            @RequestParam("title") String title
+    ) {
+
+        return ResponseEntity.ok(
+                taskService.searchTasksByTitle(title)
+        );
+    }
+
+    // Extract authenticated user ID from JWT
+    private Integer getCurrentUserId(Jwt jwt) {
+
+        return Integer.parseInt(jwt.getSubject());
     }
 }
