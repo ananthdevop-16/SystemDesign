@@ -21,7 +21,7 @@ public class EmailJob {
     private Long id;
 
     @Column(name = "task_id", nullable = false)
-    private Long taskId;
+    private Integer taskId;
 
     @Column(name = "recipient_email", nullable = false)
     private String recipientEmail;
@@ -66,11 +66,11 @@ public class EmailJob {
         return id;
     }
 
-    public Long getTaskId() {
+    public Integer getTaskId() {
         return taskId;
     }
 
-    public void setTaskId(Long taskId) {
+    public void setTaskId(Integer taskId) {
         this.taskId = taskId;
     }
 

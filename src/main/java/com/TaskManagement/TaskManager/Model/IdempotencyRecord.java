@@ -29,7 +29,7 @@ public class IdempotencyRecord {
     private Long id;
 
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    private Integer userId;
 
     @Column(
             name = "idempotency_key",
@@ -46,7 +46,7 @@ public class IdempotencyRecord {
     private String requestHash;
 
     @Column(name = "task_id")
-    private Long taskId;
+    private Integer taskId;
 
     @Lob
     @Column(name = "response_body")
@@ -71,11 +71,11 @@ public class IdempotencyRecord {
         return id;
     }
 
-    public Long getUserId() {
+    public Integer getUserId() {
         return userId;
     }
 
-    public void setUserId(Long userId) {
+    public void setUserId(Integer userId) {
         this.userId = userId;
     }
 
@@ -95,11 +95,11 @@ public class IdempotencyRecord {
         this.requestHash = requestHash;
     }
 
-    public Long getTaskId() {
+    public Integer getTaskId() {
         return taskId;
     }
 
-    public void setTaskId(Long taskId) {
+    public void setTaskId(Integer taskId) {
         this.taskId = taskId;
     }
 

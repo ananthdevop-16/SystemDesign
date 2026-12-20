@@ -5,6 +5,8 @@ import com.TaskManagement.TaskManager.DTO.TaskResponseDTO;
 import com.TaskManagement.TaskManager.DTO.TaskStatusUpdateDTO;
 import com.TaskManagement.TaskManager.DTO.TaskUpdateDTO;
 import com.TaskManagement.TaskManager.Service.TaskService;
+import com.TaskManagement.TaskManager.Service.IdempotencyService;
+import org.springframework.http.MediaType;
 
 import jakarta.validation.Valid;
 
@@ -24,10 +26,15 @@ import java.util.List;
 public class TaskController {
 
     private final TaskService taskService;
+    private final IdempotencyService idempotencyService;
 
     @Autowired
-    public TaskController(TaskService taskService) {
+    public TaskController(
+            TaskService taskService,
+            IdempotencyService idempotencyService
+    ) {
         this.taskService = taskService;
+        this.idempotencyService = idempotencyService;
     }
 
     // Get all tasks
@@ -48,21 +55,29 @@ public class TaskController {
 
     // Create a task
     @PostMapping
-    public ResponseEntity<TaskResponseDTO> createTask(
+    public ResponseEntity<String> createTask(
+
+            @RequestHeader("Idempotency-Key")
+            String idempotencyKey,
+
             @Valid @RequestBody TaskRequestDTO request,
+
             @AuthenticationPrincipal Jwt jwt
     ) {
 
         Integer currentUserId = getCurrentUserId(jwt);
 
-        TaskResponseDTO created =
-                taskService.createTask(request, currentUserId);
+        String responseBody = idempotencyService.createTask(
+                request,
+                currentUserId,
+                idempotencyKey
+        );
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(created);
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(responseBody);
     }
-
     // Update a task
     @PutMapping("/{id}")
     public ResponseEntity<TaskResponseDTO> updateTask(
