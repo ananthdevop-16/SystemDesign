@@ -17,7 +17,11 @@ import java.time.LocalDateTime;
         name = "tasks",
         indexes = {
                 @Index(name = "idx_task_status", columnList = "status"),
-                @Index(name = "idx_task_priority", columnList = "priority")
+                @Index(name = "idx_task_priority", columnList = "priority"),
+                @Index(
+                        name = "idx_task_status_id",
+                        columnList = "status, taskId"
+                )
         }
 )
 @Getter
