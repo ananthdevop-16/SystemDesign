@@ -15,6 +15,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import com.TaskManagement.TaskManager.DTO.EmailJobResponseDTO;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Locale;
 
 @Service
 public class EmailJobService {
@@ -176,5 +182,90 @@ public class EmailJobService {
         return message.length() > 1000
                 ? message.substring(0, 1000)
                 : message;
+    }
+    @Transactional(readOnly = true)
+    public List<EmailJobResponseDTO> getJobsByStatus(
+            String status
+    ) {
+
+        JobStatus jobStatus = parseJobStatus(status);
+
+        return emailJobRepository
+                .findByStatusOrderByIdDesc(jobStatus)
+                .stream()
+                .map(this::toResponseDTO)
+                .toList();
+    }
+    @Transactional
+    public EmailJobResponseDTO retryJob(Long jobId) {
+
+        EmailJob job = emailJobRepository
+                .findByIdForUpdate(jobId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Email job not found: " + jobId
+                        )
+                );
+
+        if (job.getStatus() != JobStatus.DEAD) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only DEAD email jobs can be retried"
+            );
+        }
+
+        job.setStatus(JobStatus.PENDING);
+
+        job.setAttempts(0);
+
+        job.setNextAttemptAt(LocalDateTime.now());
+
+        job.setLastError(null);
+
+        EmailJob savedJob =
+                emailJobRepository.save(job);
+
+        logger.info(
+                "Email job {} manually scheduled for retry",
+                jobId
+        );
+
+        return toResponseDTO(savedJob);
+    }
+    private JobStatus parseJobStatus(String status) {
+
+        try {
+
+            return JobStatus.valueOf(
+                    status.trim().toUpperCase(Locale.ROOT)
+            );
+
+        } catch (IllegalArgumentException ex) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid job status. Allowed values: "
+                            + "PENDING, DONE, DEAD"
+            );
+        }
+    }
+
+    private EmailJobResponseDTO toResponseDTO(
+            EmailJob job
+    ) {
+
+        return new EmailJobResponseDTO(
+                job.getId(),
+                job.getTaskId(),
+                job.getRecipientEmail(),
+                job.getSubject(),
+                job.getStatus().name(),
+                job.getAttempts(),
+                job.getNextAttemptAt(),
+                job.getLastError(),
+                job.getCreatedAt()
+        );
     }
 }

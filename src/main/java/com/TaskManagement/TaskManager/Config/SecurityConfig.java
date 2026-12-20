@@ -92,6 +92,10 @@ public class SecurityConfig {
                         ).
                         authenticated() // Require authentication for task-related endpoints
 
+                        .requestMatchers(
+                                "/api/admin/jobs",
+                                "/api/admin/jobs/**"
+                        ).authenticated()
                         .anyRequest().denyAll()
                 )
 
