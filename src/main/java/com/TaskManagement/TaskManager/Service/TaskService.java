@@ -33,16 +33,19 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class TaskService {
 
+
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
+    private final EmailJobService emailJobService;
 
     public TaskService(
             TaskRepository taskRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            EmailJobService emailJobService
     ) {
-
         this.taskRepository = taskRepository;
         this.userRepository = userRepository;
+        this.emailJobService = emailJobService;
     }
 
     private Integer parseCursor(String after) {
@@ -211,6 +214,7 @@ public class TaskService {
         Task task = new Task();
 
         task.setTitle(request.getTitle().trim());
+
         task.setDescription(request.getDescription());
 
         task.setStatus(
@@ -222,10 +226,16 @@ public class TaskService {
         );
 
         task.setDueDate(request.getDueDate());
+
         task.setUser(user);
 
+        // Save task
         Task savedTask = taskRepository.save(task);
 
+        // Create email job in the same transaction
+        emailJobService.createTaskAssignmentJob(savedTask);
+
+        // Return task response
         return toResponseDTO(savedTask);
     }
 

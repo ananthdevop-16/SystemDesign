@@ -94,7 +94,7 @@ public class EmailJob {
         return body;
     }
 
-    public void setBody(String body) {
+    public  void setBody(String body) {
         this.body = body;
     }
 
