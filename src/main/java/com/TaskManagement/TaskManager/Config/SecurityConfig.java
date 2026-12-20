@@ -83,9 +83,14 @@ public class SecurityConfig {
                         ).permitAll() // Allow health endpoint without authentication
 
                         .requestMatchers(
+                                "/mock/email"
+                        ).permitAll()
+
+                        .requestMatchers(
                                 "/api/tasks",
                                 "/api/tasks/**"
-                        ).authenticated() // Require authentication for task-related endpoints
+                        ).
+                        authenticated() // Require authentication for task-related endpoints
 
                         .anyRequest().denyAll()
                 )
