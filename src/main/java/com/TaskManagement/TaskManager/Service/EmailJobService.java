@@ -8,7 +8,7 @@ import com.TaskManagement.TaskManager.Repository.EmailJobRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
+import java.util.List;
 import java.time.LocalDateTime;
 
 @Service
@@ -52,6 +52,33 @@ public class EmailJobService {
         job.setAttempts(0);
 
         job.setNextAttemptAt(LocalDateTime.now());
+
+        emailJobRepository.save(job);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EmailJob> getPendingJobs() {
+
+        return emailJobRepository
+                .findTop10ByStatusAndNextAttemptAtLessThanEqualOrderByNextAttemptAtAscIdAsc(
+                        JobStatus.PENDING,
+                        LocalDateTime.now()
+                );
+    }
+
+    @Transactional
+    public void markAsDone(Long jobId) {
+
+        EmailJob job = emailJobRepository.findById(jobId)
+                .orElseThrow(
+                        () -> new IllegalStateException(
+                                "Email job not found: " + jobId
+                        )
+                );
+
+        job.setStatus(JobStatus.DONE);
+
+        job.setLastError(null);
 
         emailJobRepository.save(job);
     }
