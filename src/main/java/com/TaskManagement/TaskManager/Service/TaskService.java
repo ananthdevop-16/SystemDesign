@@ -20,7 +20,12 @@ import com.TaskManagement.TaskManager.Repository.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.TaskManagement.TaskManager.DTO.CursorPageResponse;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -40,10 +45,142 @@ public class TaskService {
         this.userRepository = userRepository;
     }
 
-    // Get all tasks
-    public List<TaskResponseDTO> getAllTasks() {
+    private Integer parseCursor(String after) {
 
-        return toResponseList(taskRepository.findAll());
+        if (after == null) {
+            return null;
+        }
+
+        try {
+
+            Integer cursor = Integer.valueOf(after);
+
+            if (cursor <= 0) {
+                throw new NumberFormatException();
+            }
+
+            return cursor;
+
+        } catch (NumberFormatException ex) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid pagination cursor"
+            );
+        }
+    }
+    // Get all tasks
+//    public List<TaskResponseDTO> getAllTasks() {
+//
+//        return toResponseList(taskRepository.findAll());
+//    }
+    public CursorPageResponse<TaskResponseDTO> getAllTasks(
+            int limit,
+            String after,
+            String status
+    ) {
+
+        // Validate page size
+
+        if (limit < 1 || limit > 100) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Limit must be between 1 and 100"
+            );
+        }
+
+        // Convert cursor into task ID
+
+        Integer cursor = parseCursor(after);
+
+        // Convert status string into enum
+
+        TaskStatus taskStatus = null;
+
+        if (status != null && !status.isBlank()) {
+            taskStatus = TaskStatus.fromString(status);
+        }
+
+        // Fetch one additional record
+
+        Pageable pageable = PageRequest.of(
+                0,
+                limit + 1
+        );
+
+        List<Task> tasks;
+
+        // Case 1: First page without status filter
+
+        if (cursor == null && taskStatus == null) {
+
+            tasks = taskRepository
+                    .findAllByOrderByTaskIdDesc(pageable);
+        }
+
+        // Case 2: Subsequent page without status filter
+
+        else if (taskStatus == null) {
+
+            tasks = taskRepository
+                    .findByTaskIdLessThanOrderByTaskIdDesc(
+                            cursor,
+                            pageable
+                    );
+        }
+
+        // Case 3: First page with status filter
+
+        else if (cursor == null) {
+
+            tasks = taskRepository
+                    .findByStatusOrderByTaskIdDesc(
+                            taskStatus,
+                            pageable
+                    );
+        }
+
+        // Case 4: Subsequent page with status filter
+
+        else {
+
+            tasks = taskRepository
+                    .findByStatusAndTaskIdLessThanOrderByTaskIdDesc(
+                            taskStatus,
+                            cursor,
+                            pageable
+                    );
+        }
+
+        // Determine whether another page exists
+
+        boolean hasMore = tasks.size() > limit;
+
+        // Remove the additional record
+
+        List<Task> pageItems = hasMore
+                ? tasks.subList(0, limit)
+                : tasks;
+
+        // Generate next cursor
+
+        String nextCursor = null;
+
+        if (hasMore) {
+
+            Task lastTask = pageItems.get(
+                    pageItems.size() - 1
+            );
+
+            nextCursor = lastTask.getTaskId().toString();
+        }
+
+        // Convert entities into response DTOs
+
+        return new CursorPageResponse<>(
+                toResponseList(pageItems),
+                nextCursor
+        );
     }
 
     // Get task by ID

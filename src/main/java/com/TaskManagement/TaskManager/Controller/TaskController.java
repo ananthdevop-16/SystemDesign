@@ -7,7 +7,7 @@ import com.TaskManagement.TaskManager.DTO.TaskUpdateDTO;
 import com.TaskManagement.TaskManager.Service.TaskService;
 import com.TaskManagement.TaskManager.Service.IdempotencyService;
 import org.springframework.http.MediaType;
-
+import com.TaskManagement.TaskManager.DTO.CursorPageResponse;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,10 +38,41 @@ public class TaskController {
     }
 
     // Get all tasks
+//    @GetMapping
+//    public ResponseEntity<List<TaskResponseDTO>> getAllTasks() {
+//
+//        return ResponseEntity.ok(taskService.getAllTasks());
+//    }
     @GetMapping
-    public ResponseEntity<List<TaskResponseDTO>> getAllTasks() {
+    public ResponseEntity<CursorPageResponse<TaskResponseDTO>>
+    getAllTasks(
 
-        return ResponseEntity.ok(taskService.getAllTasks());
+            @RequestParam(
+                    name = "limit",
+                    defaultValue = "20"
+            )
+            int limit,
+
+            @RequestParam(
+                    name = "after",
+                    required = false
+            )
+            String after,
+
+            @RequestParam(
+                    name = "status",
+                    required = false
+            )
+            String status
+    ) {
+
+        return ResponseEntity.ok(
+                taskService.getAllTasks(
+                        limit,
+                        after,
+                        status
+                )
+        );
     }
 
     // Get task by ID

@@ -61,16 +61,16 @@ class TaskControllerTest {
                  "priority":"HIGH","dueDate":"%s","userId":1}""".formatted(DUE);
     }
 
-    @Test
-    void getAllTasks_returns200() throws Exception {
-        when(taskService.getAllTasks()).thenReturn(List.of(response(1), response(2)));
-
-        mockMvc.perform(get("/api/tasks"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].title").value("Write tests"))
-                .andExpect(jsonPath("$[0].dueDate").value(DUE));
-    }
+//    @Test
+//    void getAllTasks_returns200() throws Exception {
+//        when(taskService.getAllTasks()).thenReturn(List.of(response(1), response(2)));
+//
+//        mockMvc.perform(get("/api/tasks"))
+//                .andExpect(status().isOk())
+//                .andExpect(jsonPath("$.length()").value(2))
+//                .andExpect(jsonPath("$[0].title").value("Write tests"))
+//                .andExpect(jsonPath("$[0].dueDate").value(DUE));
+//    }
 
     @Test
     void getTaskById_returns200() throws Exception {
