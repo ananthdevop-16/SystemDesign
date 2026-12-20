@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 
@@ -44,28 +45,46 @@ public class EmailJobWorker {
 
             try {
 
-                logger.info(
-                        "Processing email job: {}",
-                        job.getId()
-                );
-
-                emailProviderClient.sendEmail(job);
-
-                emailJobService.markAsDone(job.getId());
-
-                logger.info(
-                        "Email job completed: {}",
-                        job.getId()
-                );
+                processJob(job);
 
             } catch (Exception ex) {
 
                 logger.error(
-                        "Email job failed: {}. Reason: {}",
+                        "Unexpected worker error for job {}",
                         job.getId(),
-                        ex.getMessage()
+                        ex
                 );
             }
         }
+    }
+
+    private void processJob(EmailJob job) {
+
+        logger.info(
+                "Processing email job {}. Previous failures: {}",
+                job.getId(),
+                job.getAttempts()
+        );
+
+        try {
+
+            emailProviderClient.sendEmail(job);
+
+        } catch (RestClientException ex) {
+
+            emailJobService.markAsFailed(
+                    job.getId(),
+                    ex.getMessage()
+            );
+
+            return;
+        }
+
+        emailJobService.markAsDone(job.getId());
+
+        logger.info(
+                "Email job completed: {}",
+                job.getId()
+        );
     }
 }
