@@ -21,7 +21,7 @@ import java.time.LocalDateTime;
                 @Index(
                         name = "idx_task_status_id",
                         columnList = "status, task_id"
-                )
+                )//For cursor based pagination, we can create a composite index on status and task_id. This will allow us to efficiently query tasks based on their status and paginate through the results using the task_id as a cursor.
         }
 )
 @Getter

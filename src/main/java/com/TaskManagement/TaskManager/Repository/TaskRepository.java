@@ -34,20 +34,20 @@ public interface TaskRepository
 
     // Cursor pagination - first page
 
-    List<Task> findAllByOrderByTaskIdDesc(
+    List<Task> findAllByOrderByTaskIdAsc(
             Pageable pageable
     );
 
     // Cursor pagination - subsequent pages
 
-    List<Task> findByTaskIdLessThanOrderByTaskIdDesc(
+    List<Task> findByTaskIdGreaterThanOrderByTaskIdAsc(
             Integer cursor,
             Pageable pageable
     );
 
     // Status filtering - first page
 
-    List<Task> findByStatusOrderByTaskIdDesc(
+    List<Task> findByStatusOrderByTaskIdAsc(
             TaskStatus status,
             Pageable pageable
     );
@@ -55,7 +55,7 @@ public interface TaskRepository
     // Status filtering - subsequent pages
 
     List<Task>
-    findByStatusAndTaskIdLessThanOrderByTaskIdDesc(
+    findByStatusAndTaskIdGreaterThanOrderByTaskIdAsc(
             TaskStatus status,
             Integer cursor,
             Pageable pageable

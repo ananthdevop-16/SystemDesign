@@ -40,7 +40,8 @@ public class EmailJobService {
     }
 
     // Create email job inside task creation transaction
-
+    // This ensures that if the task creation fails, the email job is not created either.
+    //This means the method must execute inside an already existing transaction
     @Transactional(propagation = Propagation.MANDATORY)
     public void createTaskAssignmentJob(Task task) {
 
@@ -183,6 +184,7 @@ public class EmailJobService {
                 ? message.substring(0, 1000)
                 : message;
     }
+
     @Transactional(readOnly = true)
     public List<EmailJobResponseDTO> getJobsByStatus(
             String status
@@ -196,6 +198,7 @@ public class EmailJobService {
                 .map(this::toResponseDTO)
                 .toList();
     }
+
     @Transactional
     public EmailJobResponseDTO retryJob(Long jobId) {
 

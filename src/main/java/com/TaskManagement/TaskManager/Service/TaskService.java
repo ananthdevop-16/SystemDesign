@@ -104,7 +104,7 @@ public class TaskService {
             taskStatus = TaskStatus.fromString(status);
         }
 
-        // Fetch one additional record
+        // Fetch one additional record to ensure additional records are there
 
         Pageable pageable = PageRequest.of(
                 0,
@@ -118,7 +118,7 @@ public class TaskService {
         if (cursor == null && taskStatus == null) {
 
             tasks = taskRepository
-                    .findAllByOrderByTaskIdDesc(pageable);
+                    .findAllByOrderByTaskIdAsc(pageable);
         }
 
         // Case 2: Subsequent page without status filter
@@ -126,7 +126,7 @@ public class TaskService {
         else if (taskStatus == null) {
 
             tasks = taskRepository
-                    .findByTaskIdLessThanOrderByTaskIdDesc(
+                    .findByTaskIdGreaterThanOrderByTaskIdAsc(
                             cursor,
                             pageable
                     );
@@ -137,7 +137,7 @@ public class TaskService {
         else if (cursor == null) {
 
             tasks = taskRepository
-                    .findByStatusOrderByTaskIdDesc(
+                    .findByStatusOrderByTaskIdAsc(
                             taskStatus,
                             pageable
                     );
@@ -148,7 +148,7 @@ public class TaskService {
         else {
 
             tasks = taskRepository
-                    .findByStatusAndTaskIdLessThanOrderByTaskIdDesc(
+                    .findByStatusAndTaskIdGreaterThanOrderByTaskIdAsc(
                             taskStatus,
                             cursor,
                             pageable

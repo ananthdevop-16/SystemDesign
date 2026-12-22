@@ -59,6 +59,6 @@ public class EmailProviderClient {
                 )
                 .body(request)
                 .retrieve()
-                .toBodilessEntity();
+                .toBodilessEntity();// We don't care about the response body, just the status code.
     }
 }

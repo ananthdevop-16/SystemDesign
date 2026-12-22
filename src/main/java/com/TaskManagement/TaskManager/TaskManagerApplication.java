@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
-@EnableScheduling
+@EnableScheduling //Without this annotation, methods annotated with @Scheduled will not execute automatically.
 public class TaskManagerApplication {
 
 	public static void main(String[] args) {

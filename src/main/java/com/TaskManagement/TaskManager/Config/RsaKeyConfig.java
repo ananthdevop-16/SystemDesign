@@ -70,11 +70,12 @@ public class RsaKeyConfig {
                 .privateKey(privateKey)
                 .build();
         // Creates a NimbusJwtEncoder using the RSA key pair for signing JWTs
+        //Generates and signs JWTs
         return new NimbusJwtEncoder(
                 new ImmutableJWKSet<>(new JWKSet(rsaKey))
         );
     }
-
+ 
     @Bean
     public JwtDecoder jwtDecoder(RSAPublicKey publicKey) {
 
@@ -82,7 +83,7 @@ public class RsaKeyConfig {
         NimbusJwtDecoder decoder =
                 NimbusJwtDecoder.withPublicKey(publicKey)
                         .signatureAlgorithm(SignatureAlgorithm.RS256)
-                        .build();
+                        .build();//Only tokens signed using the expected algorithm and RSA key will be accepted.
 
         // Validate expiration without clock skew
         JwtTimestampValidator timestampValidator =

@@ -31,6 +31,7 @@ public class JwtService {
 
         Instant now = Instant.now();
 
+        //payload of the JWT token, containing claims about the user and token metadata
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(issuer)
                 .issuedAt(now)

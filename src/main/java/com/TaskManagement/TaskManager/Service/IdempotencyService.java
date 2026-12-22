@@ -51,7 +51,7 @@ public class IdempotencyService {
                         requestHash
                 );
 
-            } catch (
+            } catch (//Duplicate (idempotent key..when tries to insert same task for multpile times)unique key or another database constraint violation
                     DataIntegrityViolationException |
                     PessimisticLockingFailureException e
             ) {

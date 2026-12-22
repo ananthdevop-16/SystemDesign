@@ -102,6 +102,8 @@ public class IdempotencyTransactionService {
 
     private String serializeResponse(TaskResponseDTO response) {
 
+        //responsible for converting object into json string. It uses the Jackson library's ObjectMapper to perform the serialization
+        //String responseBody = "{\"taskId\":101,\"title\":\"Learn Spring Boot\",...}";
         try {
             return objectMapper.writeValueAsString(response);
 
